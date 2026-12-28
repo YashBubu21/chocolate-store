@@ -26,7 +26,16 @@ function parseBody(b) {
 
 const buildFilter = async (q, isAdmin) => {
   const f = isAdmin ? {} : { isActive: true };
-  if (q.search) { const r = new RegExp(esc(q.search), 'i'); f.$or = [{ name: r }, { description: r }]; }
+  if (q.search && q.search.trim()) {
+    // Every word must match somewhere (name, description, ingredients, occasion or category name), in any order
+    const words = q.search.trim().split(/\s+/).slice(0, 6);
+    f.$and = [];
+    for (const w of words) {
+      const r = new RegExp(esc(w), 'i');
+      const cats = await Category.find({ name: r }).select('_id');
+      f.$and.push({ $or: [{ name: r }, { description: r }, { ingredients: r }, { collections: r }, { category: { $in: cats.map((c) => c._id) } }] });
+    }
+  }
   if (q.category) {
     const cat = mongoose.isValidObjectId(q.category) ? await Category.findById(q.category) : await Category.findOne({ slug: q.category });
     f.category = cat ? cat._id : new mongoose.Types.ObjectId();

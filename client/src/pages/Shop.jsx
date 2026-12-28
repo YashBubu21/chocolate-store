@@ -26,6 +26,7 @@ export default function Shop() {
   const params = { page: get('page', 1), limit: 9, search: get('search'), category: get('category'), minPrice: get('minPrice'), maxPrice: get('maxPrice'), sort: get('sort', 'newest'), collection: get('collection'), featured: get('featured'), bestseller: get('bestseller'), newArrival: get('newArrival'), onOffer: get('onOffer'), minRating: get('minRating') };
   const { data, loading } = useApi('/products', params);
   const cats = useApi('/categories');
+  const activeFilters = ['search', 'category', 'collection', 'minPrice', 'maxPrice', 'minRating', 'featured', 'bestseller', 'newArrival', 'onOffer'].filter((k) => get(k));
   const activeCol = COLLECTIONS.find((c) => c.key === get('collection'));
 
   const Filters = (
@@ -54,7 +55,7 @@ export default function Shop() {
     <div className="container-x py-10">
       <h1 className="text-3xl font-bold sm:text-4xl">{activeCol ? `${activeCol.emoji} ${activeCol.label}` : 'Our Chocolates'}</h1>
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <form onSubmit={(e) => { e.preventDefault(); set({ search }); }} className="flex flex-1 gap-2 sm:max-w-sm"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="input" /><button className="btn-primary btn-sm">Search</button></form>
+        <form onSubmit={(e) => { e.preventDefault(); set({ search: search.trim() }); }} className="flex flex-1 gap-2 sm:max-w-sm"><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search products…" className="input" /><button className="btn-primary btn-sm">Search</button></form>
         <div className="flex items-center gap-3">
           <button className="btn-outline btn-sm lg:hidden" onClick={() => setShow(!show)}><FaFilter /> Filters</button>
           <select value={get('sort', 'newest')} onChange={(e) => set({ sort: e.target.value })} className="input w-auto">
@@ -71,7 +72,11 @@ export default function Shop() {
               <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">{data.items.map((p) => <ProductCard key={p._id} product={p} />)}</div>
               <Pagination page={data.page} pages={data.pages} onChange={(n) => set({ page: String(n) })} />
             </>
-          ) : <Empty title="No chocolates found" text="Try changing your filters or search term." />}
+          ) : (
+            <Empty title="No chocolates found" text={activeFilters.length ? `Active filters: ${activeFilters.map((k) => `${k}: ${get(k)}`).join(', ')}` : 'Try a different search term.'}>
+              {activeFilters.length > 0 && <button className="btn-primary btn-sm" onClick={() => { setPrice({ min: '', max: '' }); setSp(get('search') ? { search: get('search') } : {}); }}>{get('search') ? 'Clear other filters, keep search' : 'Clear filters'}</button>}
+            </Empty>
+          )}
         </div>
       </div>
     </div>
