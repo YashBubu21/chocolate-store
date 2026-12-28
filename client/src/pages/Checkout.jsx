@@ -7,6 +7,7 @@ import { useCart } from '../context/CartContext';
 import { usePreview, Summary } from './Cart';
 import { payForOrder } from '../utils/razorpay';
 import { Empty } from '../components/Loader';
+import CouponBox from '../components/CouponBox';
 import { money } from '../utils/format';
 import useSEO from '../hooks/useSEO';
 
@@ -83,7 +84,8 @@ export default function Checkout() {
         </div>
         <div>
           <Summary pv={pv} loading={loading}>
-            <ul className="mt-4 space-y-1 border-t pt-3 text-xs text-cocoa">{items.map((i) => <li key={i.productId + i.weight} className="flex justify-between"><span className="line-clamp-1 pr-2">{i.name} ({i.weight}g) × {i.quantity}</span></li>)}</ul>
+            <CouponBox />
+            <ul className="mt-5 space-y-1 border-t pt-3 text-xs text-cocoa">{items.map((i) => <li key={i.productId + i.weight} className="flex justify-between"><span className="line-clamp-1 pr-2">{i.name} ({i.weight}g) × {i.quantity}</span></li>)}</ul>
             {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
             <button disabled={busy || !pv} className="btn-primary mt-5 w-full">{busy ? 'Processing…' : method === 'cod' ? `Place Order · ${pv ? money(pv.total) : ''}` : `Pay ${pv ? money(pv.total) : ''}`}</button>
             <p className="mt-3 text-center text-xs text-cocoa">Prices & stock are verified securely on our server.</p>

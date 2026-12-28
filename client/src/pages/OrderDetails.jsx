@@ -29,7 +29,7 @@ export function OrderTimeline({ order }) {
 export default function OrderDetails({ byNumber }) {
   const params = useParams();
   const { user } = useAuth();
-  const { data: o, loading, error, reload } = useApi(byNumber ? `/orders/track/${params.orderNumber}` : `/orders/${params.id}`);
+  const { data: o, loading, error, reload } = useApi(byNumber ? `/orders/track/${params.orderNumber}` : `/orders/${params.id}`, undefined, [], { poll: 20000 });
   const [busy, setBusy] = useState(false);
   if (loading) return <Loader full />;
   if (error || !o) return <div className="container-x py-20 text-center"><p>{error || 'Order not found'}</p><Link to="/orders" className="btn-primary mt-4">My orders</Link></div>;

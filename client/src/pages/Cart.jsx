@@ -5,6 +5,7 @@ import { FaTrash, FaMinus, FaPlus } from 'react-icons/fa';
 import { api, errMsg } from '../services/api';
 import { useCart } from '../context/CartContext';
 import ProductImage from '../components/ProductImage';
+import CouponBox from '../components/CouponBox';
 import { Empty } from '../components/Loader';
 import { money } from '../utils/format';
 import useSEO from '../hooks/useSEO';
@@ -48,9 +49,8 @@ export function Summary({ pv, loading, children }) {
 
 export default function Cart() {
   useSEO('Your Cart | ChocoDelight');
-  const { items, remove, setQty, keyOf, coupon, setCoupon } = useCart();
+  const { items, remove, setQty, keyOf } = useCart();
   const { pv, err, loading } = usePreview();
-  const [code, setCode] = useState('');
   const nav = useNavigate();
   if (!items.length) return <div className="container-x"><Empty icon="🛒" title="Your cart is empty" text="Add some chocolates to make it sweeter."><Link to="/shop" className="btn-primary">Start Shopping</Link></Empty></div>;
   return (
@@ -83,14 +83,7 @@ export default function Cart() {
           })}
         </div>
         <Summary pv={pv} loading={loading}>
-          <div className="mt-5">
-            <span className="label">Coupon code</span>
-            {coupon ? (
-              <div className="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm text-green-800"><span>🎟 {coupon} applied</span><button onClick={() => setCoupon('')} className="text-xs underline">Remove</button></div>
-            ) : (
-              <form onSubmit={(e) => { e.preventDefault(); if (code.trim()) { setCoupon(code.trim().toUpperCase()); setCode(''); } }} className="flex gap-2"><input className="input uppercase" value={code} onChange={(e) => setCode(e.target.value)} placeholder="WELCOME10" /><button className="btn-outline btn-sm">Apply</button></form>
-            )}
-          </div>
+          <CouponBox />
           <button disabled={!pv} onClick={() => nav('/checkout')} className="btn-primary mt-5 w-full">Proceed to Checkout</button>
           {pv && pv.deliveryCharge > 0 && <p className="mt-3 text-center text-xs text-cocoa">Add items worth {money(999 - (pv.subtotal - pv.discount))} more for free delivery</p>}
         </Summary>

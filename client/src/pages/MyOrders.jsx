@@ -9,7 +9,7 @@ import useSEO from '../hooks/useSEO';
 export default function MyOrders() {
   useSEO('My Orders | ChocoDelight');
   const [page, setPage] = useState(1);
-  const { data, loading } = useApi('/orders', { page });
+  const { data, loading } = useApi('/orders', { page }, [], { poll: 20000 });
   if (loading) return <Loader full />;
   return (
     <div className="container-x py-10">

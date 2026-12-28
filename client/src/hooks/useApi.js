@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../services/api';
 
 // Fetches GET data. Returns { data, loading, error, reload }
-export default function useApi(url, params, deps = []) {
+export default function useApi(url, params, deps = [], opts = {}) {
   const [state, setState] = useState({ data: null, loading: true, error: null });
   const [tick, setTick] = useState(0);
   useEffect(() => {
@@ -13,5 +13,14 @@ export default function useApi(url, params, deps = []) {
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, JSON.stringify(params), tick, ...deps]);
+  // optional silent auto-refresh (used on order pages so admin changes show up without a manual reload)
+  useEffect(() => {
+    if (!opts.poll) return undefined;
+    const silent = () => api.get(url, { params }).then((r) => setState({ data: r.data.data, loading: false, error: null })).catch(() => {});
+    const t = setInterval(silent, opts.poll);
+    window.addEventListener('focus', silent);
+    return () => { clearInterval(t); window.removeEventListener('focus', silent); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [url, JSON.stringify(params), opts.poll]);
   return { ...state, reload: () => setTick((t) => t + 1) };
 }
